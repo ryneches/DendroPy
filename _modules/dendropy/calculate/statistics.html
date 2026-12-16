@@ -4,11 +4,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dendropy.calculate.statistics &#8212; DendroPy 5.0.13 documentation</title>
+    <title>dendropy.calculate.statistics &#8212; DendroPy 5.1.3 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=fa44fd50" />
     <link rel="stylesheet" type="text/css" href="../../../_static/rtd.css?v=cedc6a2f" />
     
-    <script src="../../../_static/documentation_options.js?v=101fa471"></script>
+    <script src="../../../_static/documentation_options.js?v=88590691"></script>
     <script src="../../../_static/doctools.js?v=888ff710"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     
@@ -24,7 +24,7 @@
         <li class="right" >
           <a href="../../../py-modindex.html" title="Python Module Index"
              >modules</a> |</li>
-        <li class="nav-item nav-item-0"><a href="../../../index.html">DendroPy 5.0.13 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">DendroPy 5.1.3 documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="../../index.html" accesskey="U">Module code</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">dendropy.calculate.statistics</a></li> 
       </ul>
@@ -67,15 +67,19 @@
     <span class="n">n</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">s</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="n">ss</span> <span class="o">=</span> <span class="mf">0.0</span>
-    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
-        <span class="n">n</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="c1"># RE shift for numerical stability, see</span>
+        <span class="c1"># https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance</span>
+        <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">shift</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="n">v</span> <span class="o">-=</span> <span class="n">shift</span>
         <span class="n">s</span> <span class="o">+=</span> <span class="n">v</span>
         <span class="n">ss</span> <span class="o">+=</span> <span class="n">v</span><span class="o">*</span><span class="n">v</span>
     <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="s2">&quot;values in mean_and_variance cannot be empty&quot;</span><span class="p">)</span>
-    <span class="n">mean</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">/</span><span class="n">n</span>
-    <span class="n">var</span> <span class="o">=</span> <span class="p">(</span><span class="n">ss</span> <span class="o">-</span> <span class="n">mean</span><span class="o">*</span><span class="n">s</span><span class="p">)</span><span class="o">/</span><span class="n">n</span>
-    <span class="k">return</span> <span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="p">,</span> <span class="n">n</span>
+    <span class="n">shift_mean</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">/</span><span class="n">n</span>
+    <span class="n">var</span> <span class="o">=</span> <span class="n">ss</span><span class="o">/</span><span class="n">n</span> <span class="o">-</span> <span class="n">shift_mean</span><span class="o">**</span><span class="mi">2</span>
+    <span class="k">return</span> <span class="n">shift_mean</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">var</span><span class="p">,</span> <span class="n">n</span>
 
 <div class="viewcode-block" id="mean_and_population_variance">
 <a class="viewcode-back" href="../../../library/statistics.html#dendropy.calculate.statistics.mean_and_population_variance">[docs]</a>
@@ -175,7 +179,7 @@
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">count</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">v0</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">v0</span> <span class="o">&lt;</span> <span class="n">v</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">v0</span> <span class="o">&lt;=</span> <span class="n">v</span><span class="p">:</span>
             <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">count</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></div>
 
@@ -263,7 +267,11 @@
     <span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
     <span class="n">idx5</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">size</span> <span class="o">*</span> <span class="mf">0.05</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
     <span class="n">idx95</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">size</span> <span class="o">*</span> <span class="mf">0.95</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
-    <span class="k">if</span> <span class="n">idx5</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="o">&lt;</span> <span class="mi">20</span><span class="p">:</span>
+        <span class="c1"># @mmore500: 20 is a conservative threshold, where behavior of other</span>
+        <span class="c1"># packages seems to mostly be returning the entire range of values</span>
+        <span class="c1"># ... open to relaxing this in the future, but for now, this is a</span>
+        <span class="c1"># conservative initial bugfix RE PR #247</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Sample size too small: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">values</span><span class="p">[</span><span class="n">idx5</span><span class="p">],</span> <span class="n">values</span><span class="p">[</span><span class="n">idx95</span><span class="p">]</span></div>
 
@@ -649,7 +657,7 @@
         <h3>Obtaining</h3>
         <ul>
             <li><a target="_blank" href="http://pypi.python.org/pypi/DendroPy">Install from the Python Package Index</a></li>
-            <li><a target="_blank" href="http://pypi.python.org/packages/source/D/DendroPy/DendroPy-5.0.13.tar.gz">Download the Source Code Archive</a></li>
+            <li><a target="_blank" href="http://pypi.python.org/packages/source/D/DendroPy/DendroPy-5.1.3.tar.gz">Download the Source Code Archive</a></li>
             <li><a target="_blank" href="http://github.com/jeetsukumaran/DendroPy">Clone the Source Code Repository</a></li>
         </ul>
     </div>
@@ -707,7 +715,7 @@
         <li class="right" >
           <a href="../../../py-modindex.html" title="Python Module Index"
              >modules</a> |</li>
-        <li class="nav-item nav-item-0"><a href="../../../index.html">DendroPy 5.0.13 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">DendroPy 5.1.3 documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="../../index.html" >Module code</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">dendropy.calculate.statistics</a></li> 
       </ul>

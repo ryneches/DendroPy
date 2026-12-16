@@ -4,11 +4,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dendropy.datamodel.treemodel._tree &#8212; DendroPy 5.0.13 documentation</title>
+    <title>dendropy.datamodel.treemodel._tree &#8212; DendroPy 5.1.3 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=fa44fd50" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/rtd.css?v=cedc6a2f" />
     
-    <script src="../../../../_static/documentation_options.js?v=101fa471"></script>
+    <script src="../../../../_static/documentation_options.js?v=88590691"></script>
     <script src="../../../../_static/doctools.js?v=888ff710"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     
@@ -24,7 +24,7 @@
         <li class="right" >
           <a href="../../../../py-modindex.html" title="Python Module Index"
              >modules</a> |</li>
-        <li class="nav-item nav-item-0"><a href="../../../../index.html">DendroPy 5.0.13 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="../../../../index.html">DendroPy 5.1.3 documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="../../../index.html" accesskey="U">Module code</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">dendropy.datamodel.treemodel._tree</a></li> 
       </ul>
@@ -450,7 +450,7 @@
 <span class="sd">            taxon definitions.</span>
 <span class="sd">        is_rooted : bool</span>
 <span class="sd">            Specifies whether or not the tree is rooted.</span>
-<span class="sd">        edge_lengths : dict or |False| or |None|</span>
+<span class="sd">        split_edge_lengths : dict or |False| or |None|</span>
 <span class="sd">            If |False| or |None|, then no edge lengths will be added.</span>
 <span class="sd">            Otherwise, this should be a dictionary mapping splits to edge</span>
 <span class="sd">            lengths.</span>
@@ -1378,9 +1378,9 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        exclude_seed_node : boolean, optional</span>
+<span class="sd">        exclude_seed_edge : boolean, optional</span>
 <span class="sd">            If |False| (default), then the edge subtending the seed node or</span>
-<span class="sd">            root is included. If |True|, then the seed node is omitted.</span>
+<span class="sd">            root is included. If |True|, then the seed edge is omitted.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1650,7 +1650,10 @@
         <span class="k">if</span> <span class="n">start_node</span><span class="o">.</span><span class="n">edge</span><span class="o">.</span><span class="n">bipartition</span><span class="o">.</span><span class="n">leafset_bitmask</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">&quot;is_bipartitions_updated&quot;</span><span class="p">,</span> <span class="kc">True</span>
         <span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">encode_bipartitions</span><span class="p">(</span><span class="n">suppress_unifurcations</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">encode_bipartitions</span><span class="p">(</span>
+                <span class="n">collapse_unrooted_basal_bifurcation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">suppress_unifurcations</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">)</span>
 
         <span class="k">if</span> <span class="p">(</span>
             <span class="n">start_node</span><span class="o">.</span><span class="n">edge</span><span class="o">.</span><span class="n">bipartition</span><span class="o">.</span><span class="n">leafset_bitmask</span> <span class="o">&amp;</span> <span class="n">leafset_bitmask</span>
@@ -2606,6 +2609,25 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">is_rooted</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed_node</span></div>
 
+
+    <span class="k">def</span> <span class="nf">_has_unrooted_basal_bifurcation</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s2">&quot;Returns |True| if unrooted with a basal bifurcation that can be collapsed.&quot;</span>
+        <span class="n">seed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed_node</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_rooted</span>
+            <span class="ow">and</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">seed</span><span class="o">.</span><span class="n">_child_nodes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+            <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ch</span><span class="o">.</span><span class="n">_child_nodes</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">seed</span><span class="o">.</span><span class="n">_child_nodes</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">_warn_using_uncollapsed_bipartition_encoding</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">&quot;Reusing bipartition encoding without collapsing basal &quot;</span>
+            <span class="s2">&quot;bifurcation; results may incorrectly count the basal split &quot;</span>
+            <span class="s2">&quot;twice. Call collapse_basal_bifurcation() then &quot;</span>
+            <span class="s2">&quot;update_bipartitions(), or pass is_bipartitions_updated=False.&quot;</span><span class="p">,</span>
+            <span class="ne">UserWarning</span><span class="p">,</span>
+        <span class="p">)</span>
 
     <span class="k">def</span> <span class="nf">_get_seed_node</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_seed_node</span>
@@ -4720,7 +4742,10 @@
         <span class="n">width</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">is_bipartitions_updated</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">encode_bipartitions</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">encode_bipartitions</span><span class="p">(</span>
+                <span class="n">collapse_unrooted_basal_bifurcation</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">suppress_unifurcations</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">)</span>
 
         <span class="k">def</span> <span class="nf">_print_node</span><span class="p">(</span><span class="n">nd</span><span class="p">):</span>
             <span class="n">d</span> <span class="o">=</span> <span class="p">[]</span>
@@ -4832,7 +4857,7 @@
         <h3>Obtaining</h3>
         <ul>
             <li><a target="_blank" href="http://pypi.python.org/pypi/DendroPy">Install from the Python Package Index</a></li>
-            <li><a target="_blank" href="http://pypi.python.org/packages/source/D/DendroPy/DendroPy-5.0.13.tar.gz">Download the Source Code Archive</a></li>
+            <li><a target="_blank" href="http://pypi.python.org/packages/source/D/DendroPy/DendroPy-5.1.3.tar.gz">Download the Source Code Archive</a></li>
             <li><a target="_blank" href="http://github.com/jeetsukumaran/DendroPy">Clone the Source Code Repository</a></li>
         </ul>
     </div>
@@ -4890,7 +4915,7 @@
         <li class="right" >
           <a href="../../../../py-modindex.html" title="Python Module Index"
              >modules</a> |</li>
-        <li class="nav-item nav-item-0"><a href="../../../../index.html">DendroPy 5.0.13 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="../../../../index.html">DendroPy 5.1.3 documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="../../../index.html" >Module code</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">dendropy.datamodel.treemodel._tree</a></li> 
       </ul>

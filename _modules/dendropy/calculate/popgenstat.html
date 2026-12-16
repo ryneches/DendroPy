@@ -4,11 +4,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dendropy.calculate.popgenstat &#8212; DendroPy 5.0.13 documentation</title>
+    <title>dendropy.calculate.popgenstat &#8212; DendroPy 5.1.3 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=fa44fd50" />
     <link rel="stylesheet" type="text/css" href="../../../_static/rtd.css?v=cedc6a2f" />
     
-    <script src="../../../_static/documentation_options.js?v=101fa471"></script>
+    <script src="../../../_static/documentation_options.js?v=88590691"></script>
     <script src="../../../_static/doctools.js?v=888ff710"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     
@@ -24,7 +24,7 @@
         <li class="right" >
           <a href="../../../py-modindex.html" title="Python Module Index"
              >modules</a> |</li>
-        <li class="nav-item nav-item-0"><a href="../../../index.html">DendroPy 5.0.13 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">DendroPy 5.1.3 documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="../../index.html" accesskey="U">Module code</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">dendropy.calculate.popgenstat</a></li> 
       </ul>
@@ -152,14 +152,16 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="n">attr</span> <span class="o">=</span> <span class="s2">&quot;fundamental_indexes&quot;</span>
         <span class="n">states_to_ignore</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c1</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">char_sequences</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
-        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">char_sequences</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">char_sequences</span><span class="p">[</span><span class="mi">0</span><span class="p">])):</span>
+        <span class="n">f1</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">char_sequences</span><span class="p">:</span>
             <span class="n">c2</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-            <span class="n">f1</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">c1</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>
             <span class="n">f2</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">c2</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">f1</span> <span class="ow">in</span> <span class="n">states_to_ignore</span> <span class="ow">or</span> <span class="n">f2</span> <span class="ow">in</span> <span class="n">states_to_ignore</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">f2</span> <span class="ow">in</span> <span class="n">states_to_ignore</span><span class="p">:</span>
                 <span class="k">continue</span>
-            <span class="k">if</span> <span class="n">f1</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">f2</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">f1</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">f1</span> <span class="o">=</span> <span class="n">f2</span>
+            <span class="k">elif</span> <span class="n">f1</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">f2</span><span class="p">:</span>
                 <span class="n">s</span> <span class="o">+=</span> <span class="mi">1</span>
                 <span class="k">break</span>
     <span class="k">return</span> <span class="n">s</span>
@@ -539,7 +541,7 @@
         <h3>Obtaining</h3>
         <ul>
             <li><a target="_blank" href="http://pypi.python.org/pypi/DendroPy">Install from the Python Package Index</a></li>
-            <li><a target="_blank" href="http://pypi.python.org/packages/source/D/DendroPy/DendroPy-5.0.13.tar.gz">Download the Source Code Archive</a></li>
+            <li><a target="_blank" href="http://pypi.python.org/packages/source/D/DendroPy/DendroPy-5.1.3.tar.gz">Download the Source Code Archive</a></li>
             <li><a target="_blank" href="http://github.com/jeetsukumaran/DendroPy">Clone the Source Code Repository</a></li>
         </ul>
     </div>
@@ -597,7 +599,7 @@
         <li class="right" >
           <a href="../../../py-modindex.html" title="Python Module Index"
              >modules</a> |</li>
-        <li class="nav-item nav-item-0"><a href="../../../index.html">DendroPy 5.0.13 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="../../../index.html">DendroPy 5.1.3 documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="../../index.html" >Module code</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">dendropy.calculate.popgenstat</a></li> 
       </ul>
